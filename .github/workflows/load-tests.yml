@@ -1,0 +1,48 @@
+name: Load, stress and spike tests
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/load-tests.yml']
+jobs:
+  k6:
+    name: ${{ matrix.profile }} with pool ${{ matrix.pool }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [load, stress, spike]
+        pool: [2, 10]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: grafana/setup-k6-action@v1
+      - name: Run k6
+        env:
+          POOL_SIZE: ${{ matrix.pool }}
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          python3 demo-api/server.py > api.log 2>&1 &
+          sleep 2
+          cd k6
+          code=0
+          K6_WEB_DASHBOARD=true K6_WEB_DASHBOARD_EXPORT=../report.html k6 run -e PROFILE=$PROFILE --summary-export=../summary.json tests/main.js || code=$?
+          # 99 means a threshold was crossed, which is a valid test result
+          if [ $code -ne 0 ] && [ $code -ne 99 ]; then exit $code; fi
+      - name: Publish results
+        env:
+          LABEL: ${{ matrix.profile }} pool ${{ matrix.pool }}
+        run: |
+          python3 - <<'EOF'
+          import json, os
+          m = json.load(open('summary.json'))['metrics']
+          d = m['http_req_duration']
+          order = m['http_req_duration{name:Create order}']
+          line = 'RESULT %s: requests %d, req/s %.1f, failed %.2f%%, avg %.0f ms, p95 %.0f ms, max %.0f ms, order p95 %.0f ms' % (
+              os.environ['LABEL'], m['http_reqs']['count'], m['http_reqs']['rate'],
+              m['http_req_failed']['value'] * 100, d['avg'], d['p(95)'], d['max'], order['p(95)'])
+          print('::notice::' + line)
+          open(os.environ['GITHUB_STEP_SUMMARY'], 'a').write(line + '\n')
+          EOF
+      - uses: actions/upload-artifact@v4
+        with:
+          name: report-${{ matrix.profile }}-pool-${{ matrix.pool }}
+          path: report.html
