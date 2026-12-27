@@ -1,6 +1,6 @@
 # Performance Testing Portfolio
 
-Demo performance tests written from scratch, running the same user journey with different tools. k6 is done; Gatling, JMeter and LoadRunner are planned.
+Demo performance tests written from scratch, running the same user journey with different tools. k6 and Gatling are done; JMeter and LoadRunner are planned.
 
 ## User journey
 
@@ -14,6 +14,7 @@ There is a 1 second pause after each request.
 
 - `demo-api/server.py`: small local API used as the test target (Python, no extra packages)
 - `k6/user-journey.js`: k6 script with checks and thresholds
+- `gatling/`: Gatling simulation in Java (Maven) with checks and assertions
 
 ## How to run
 
@@ -31,19 +32,29 @@ cd k6
 k6 run user-journey.js
 ```
 
-## k6 results (27 December 2026)
+Or run Gatling:
 
-Load: 5 virtual users for 1 minute.
+```
+cd gatling
+mvn gatling:test
+```
 
-| Metric | Result | Threshold |
+## Results (27 December 2026)
+
+Load: 5 virtual users for 1 minute, same journey in both tools.
+
+| Metric | k6 | Gatling |
 |---|---|---|
-| Requests | 300 (about 5 per second) | |
-| Failed requests | 0% | below 1% |
-| Average response time | 0.50 ms | |
-| p95 response time | 1.02 ms | below 500 ms |
-| Checks passed | 300 of 300 | |
+| Requests | 300 | 300 |
+| Requests per second | 5.0 | 4.9 |
+| Failed requests | 0% | 0% |
+| Average response time | 0.50 ms | 1 ms |
+| p95 response time | 1.02 ms | 2 ms |
+| Maximum response time | 7.08 ms | 13 ms |
 
-**Limitation:** k6 and the API ran on the same laptop with no network or database. These numbers show that the script works; they do not represent a real system's performance.
+Pass rules in both: p95 below 500 ms and failed requests below 1%.
+
+**Limitations:** the load tool and the API ran on the same laptop with no network or database, so these numbers show that the scripts work, not how a real system performs. Each tool was run once, and Gatling reports whole milliseconds, so the small differences do not show that one tool is faster.
 
 ## What I learned
 
