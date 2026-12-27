@@ -2,6 +2,8 @@
 
 Performance tests for a local demo API: a layered framework in k6 and Gatling, and a basic journey in JMeter and LoadRunner.
 
+**Start here:** [analysis of the order bottleneck](docs/analysis.md), with results before and after the fix. Smoke tests run on every push with GitHub Actions.
+
 ## User journeys
 
 **k6 and Gatling (full journey)**
