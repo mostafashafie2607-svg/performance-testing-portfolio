@@ -5,9 +5,7 @@ import { PROFILES } from '../config/profiles.js';
 import { userJourney } from '../scenarios/userJourney.js';
 
 const users = new SharedArray('users', () =>
-  open('../data/users.csv').trim().split(/
-?
-/).slice(1).map((line) => {
+  open('../data/users.csv').trim().split(/\r?\n/).slice(1).map((line) => {
     const [username, password] = line.split(',');
     return { username, password };
   }));
