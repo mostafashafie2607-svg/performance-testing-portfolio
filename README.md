@@ -1,6 +1,6 @@
 # Performance Testing Portfolio
 
-Demo performance tests written from scratch, running the same user journey with different tools. k6, Gatling and JMeter are done. The LoadRunner script is written and replays successfully; its 5-user load run is still to do.
+Demo performance tests written from scratch, running the same user journey with different tools. It covers k6, Gatling, JMeter and LoadRunner.
 
 ## User journey
 
@@ -48,26 +48,26 @@ cd jmeter
 jmeter -n -t user-journey.jmx -l result.jtl
 ```
 
-For LoadRunner, open `loadrunner/UserJourney/UserJourney.usr` in VuGen and press F5 (1 user).
+For LoadRunner, open `loadrunner/UserJourney/UserJourney.usr` in VuGen and press F5 (1 user). For the load run, add the script to a Controller scenario with 5 Vusers and run until completion (20 iterations per user).
 
 ## Results (27 December 2026)
 
 Load: 5 virtual users for 1 minute, same journey in each tool.
 
-| Metric | k6 | Gatling | JMeter |
-|---|---|---|---|
-| Requests | 300 | 300 | 295 |
-| Requests per second | 5.0 | 4.9 | 5.1 |
-| Failed requests | 0% | 0% | 0% |
-| Average response time | 0.50 ms | 1 ms | 2 ms |
-| p95 response time | 1.02 ms | 2 ms | 2 ms |
-| Maximum response time | 7.08 ms | 13 ms | 29 ms |
+| Metric | k6 | Gatling | JMeter | LoadRunner |
+|---|---|---|---|---|
+| Requests | 300 | 300 | 295 | 300 |
+| Requests per second | 5.0 | 4.9 | 5.1 | 4.8 |
+| Failed requests | 0% | 0% | 0% | 0% |
+| Average response time | 0.50 ms | 1 ms | 2 ms | 1 to 2 ms |
+| p95 response time | 1.02 ms | 2 ms | 2 ms | not reported (p90: 1 to 2 ms) |
+| Maximum response time | 7.08 ms | 13 ms | 29 ms | 5 ms |
 
 Pass rules in k6 and Gatling: p95 below 500 ms and failed requests below 1%. The JMeter plan asserts response codes only; its p95 and error rate were checked from the results file against the same limits.
 
-**LoadRunner:** a 1-user replay passed all three transactions, and a short Controller run with 5 users, one pass each, had no failed transactions. It is not in the table because the 1-minute load run has not been done.
+**LoadRunner:** 5 Vusers with 20 iterations each, 1 minute 2 seconds in total. Each of the three transactions passed 100 times with no failures. LoadRunner reports times per transaction, so the table gives the range across the three. It has no pass rule set in the scenario.
 
-**Limitations:** the load tool and the API ran on the same laptop with no network or database, so these numbers show that the scripts work, not how a real system performs. Each tool was run once, and Gatling and JMeter report whole milliseconds, so the small differences do not show that one tool is faster.
+**Limitations:** the load tool and the API ran on the same laptop with no network or database, so these numbers show that the scripts work, not how a real system performs. Each tool was run once, and Gatling, JMeter and LoadRunner report whole milliseconds, so the small differences do not show that one tool is faster.
 
 ## What I learned
 
