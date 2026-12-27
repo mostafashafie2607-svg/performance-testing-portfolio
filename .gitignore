@@ -1,2 +1,5 @@
 target/
 result*.txt
+*.jtl
+*.log
+jmeter/report/

@@ -1,6 +1,6 @@
 # Performance Testing Portfolio
 
-Demo performance tests written from scratch, running the same user journey with different tools. k6 and Gatling are done; JMeter and LoadRunner are planned.
+Demo performance tests written from scratch, running the same user journey with different tools. k6, Gatling and JMeter are done; LoadRunner is planned.
 
 ## User journey
 
@@ -15,6 +15,7 @@ There is a 1 second pause after each request.
 - `demo-api/server.py`: small local API used as the test target (Python, no extra packages)
 - `k6/user-journey.js`: k6 script with checks and thresholds
 - `gatling/`: Gatling simulation in Java (Maven) with checks and assertions
+- `jmeter/user-journey.jmx`: JMeter test plan with response code assertions
 
 ## How to run
 
@@ -39,22 +40,29 @@ cd gatling
 mvn gatling:test
 ```
 
+Or run JMeter (non-GUI mode):
+
+```
+cd jmeter
+jmeter -n -t user-journey.jmx -l result.jtl
+```
+
 ## Results (27 December 2026)
 
-Load: 5 virtual users for 1 minute, same journey in both tools.
+Load: 5 virtual users for 1 minute, same journey in each tool.
 
-| Metric | k6 | Gatling |
-|---|---|---|
-| Requests | 300 | 300 |
-| Requests per second | 5.0 | 4.9 |
-| Failed requests | 0% | 0% |
-| Average response time | 0.50 ms | 1 ms |
-| p95 response time | 1.02 ms | 2 ms |
-| Maximum response time | 7.08 ms | 13 ms |
+| Metric | k6 | Gatling | JMeter |
+|---|---|---|---|
+| Requests | 300 | 300 | 295 |
+| Requests per second | 5.0 | 4.9 | 5.1 |
+| Failed requests | 0% | 0% | 0% |
+| Average response time | 0.50 ms | 1 ms | 2 ms |
+| p95 response time | 1.02 ms | 2 ms | 2 ms |
+| Maximum response time | 7.08 ms | 13 ms | 29 ms |
 
-Pass rules in both: p95 below 500 ms and failed requests below 1%.
+Pass rules in k6 and Gatling: p95 below 500 ms and failed requests below 1%. The JMeter plan asserts response codes only; its p95 and error rate were checked from the results file against the same limits.
 
-**Limitations:** the load tool and the API ran on the same laptop with no network or database, so these numbers show that the scripts work, not how a real system performs. Each tool was run once, and Gatling reports whole milliseconds, so the small differences do not show that one tool is faster.
+**Limitations:** the load tool and the API ran on the same laptop with no network or database, so these numbers show that the scripts work, not how a real system performs. Each tool was run once, and Gatling and JMeter report whole milliseconds, so the small differences do not show that one tool is faster.
 
 ## What I learned
 
