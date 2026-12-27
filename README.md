@@ -1,6 +1,6 @@
 # Performance Testing Portfolio
 
-Demo performance tests written from scratch, running the same user journey with different tools. k6, Gatling and JMeter are done; LoadRunner is planned.
+Demo performance tests written from scratch, running the same user journey with different tools. k6, Gatling and JMeter are done. The LoadRunner script is written and replays successfully; its 5-user load run is still to do.
 
 ## User journey
 
@@ -16,6 +16,7 @@ There is a 1 second pause after each request.
 - `k6/user-journey.js`: k6 script with checks and thresholds
 - `gatling/`: Gatling simulation in Java (Maven) with checks and assertions
 - `jmeter/user-journey.jmx`: JMeter test plan with response code assertions
+- `loadrunner/UserJourney/`: LoadRunner (VuGen 2022) Web HTTP/HTML script with one transaction per request
 
 ## How to run
 
@@ -47,6 +48,8 @@ cd jmeter
 jmeter -n -t user-journey.jmx -l result.jtl
 ```
 
+For LoadRunner, open `loadrunner/UserJourney/UserJourney.usr` in VuGen and press F5 (1 user).
+
 ## Results (27 December 2026)
 
 Load: 5 virtual users for 1 minute, same journey in each tool.
@@ -61,6 +64,8 @@ Load: 5 virtual users for 1 minute, same journey in each tool.
 | Maximum response time | 7.08 ms | 13 ms | 29 ms |
 
 Pass rules in k6 and Gatling: p95 below 500 ms and failed requests below 1%. The JMeter plan asserts response codes only; its p95 and error rate were checked from the results file against the same limits.
+
+**LoadRunner:** a 1-user replay passed all three transactions, and a short Controller run with 5 users, one pass each, had no failed transactions. It is not in the table because the 1-minute load run has not been done.
 
 **Limitations:** the load tool and the API ran on the same laptop with no network or database, so these numbers show that the scripts work, not how a real system performs. Each tool was run once, and Gatling and JMeter report whole milliseconds, so the small differences do not show that one tool is faster.
 

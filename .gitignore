@@ -3,3 +3,5 @@ result*.txt
 *.jtl
 *.log
 jmeter/report/
+loadrunner/**/output.txt
+loadrunner/**/result*/
