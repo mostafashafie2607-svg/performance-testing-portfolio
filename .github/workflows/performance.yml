@@ -1,0 +1,30 @@
+name: Performance smoke tests
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  k6:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: grafana/setup-k6-action@v1
+      - name: Run k6 smoke test
+        run: |
+          python3 demo-api/server.py > api.log 2>&1 &
+          sleep 2
+          cd k6 && k6 run -e PROFILE=smoke tests/main.js
+  gatling:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Run Gatling smoke test
+        run: |
+          python3 demo-api/server.py > api.log 2>&1 &
+          sleep 2
+          cd gatling && mvn -B gatling:test -Dgatling.simulationClass=portfolio.simulations.SmokeSimulation
